@@ -12,7 +12,7 @@
 - [x] 8. Landing page
 - [x] 9. Dashboard
 - [x] 10. AI agent framework
-- [ ] 11. Product Manager agent
+- [x] 11. Product Manager agent
 - [ ] 12. Architect agent
 - [ ] 13. Backend Engineer agent
 - [ ] 14. Frontend Engineer agent
@@ -37,4 +37,5 @@
 - Landing page uses a generated project-local hero image and production SaaS content.
 - Dashboard has production layout, agent roster, run queue, and log empty states awaiting live APIs.
 - Agent framework defines execution contracts, registry, run records, and run logs.
+- Product Manager agent creates problem statements, acceptance criteria, and delivery risks.
 - Backend application implementation starts in milestone 4.

@@ -10,7 +10,7 @@
 - [x] 6. Docker & Docker Compose
 - [x] 7. Authentication (JWT)
 - [x] 8. Landing page
-- [ ] 9. Dashboard
+- [x] 9. Dashboard
 - [ ] 10. AI agent framework
 - [ ] 11. Product Manager agent
 - [ ] 12. Architect agent
@@ -35,4 +35,5 @@
 - Docker Compose runs web, API, and PostgreSQL services.
 - JWT authentication supports registration, login, and current-user lookup.
 - Landing page uses a generated project-local hero image and production SaaS content.
+- Dashboard has production layout, agent roster, run queue, and log empty states awaiting live APIs.
 - Backend application implementation starts in milestone 4.

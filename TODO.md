@@ -16,7 +16,7 @@
 - [x] 12. Architect agent
 - [x] 13. Backend Engineer agent
 - [x] 14. Frontend Engineer agent
-- [ ] 15. QA Engineer agent
+- [x] 15. QA Engineer agent
 - [ ] 16. Security Engineer agent
 - [ ] 17. DevOps Engineer agent
 - [ ] 18. Live logs via WebSockets
@@ -41,4 +41,5 @@
 - Architect agent creates service boundaries, data flow, and operational design notes.
 - Backend Engineer agent creates API, persistence, and validation implementation plans.
 - Frontend Engineer agent creates UI, state, accessibility, and API integration plans.
+- QA Engineer agent creates test strategy, regression scope, and release criteria.
 - Backend application implementation starts in milestone 4.

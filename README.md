@@ -61,3 +61,9 @@ Start the frontend locally:
 ```bash
 npm run dev:web
 ```
+
+Run the full stack with Docker:
+
+```bash
+docker compose up --build
+```

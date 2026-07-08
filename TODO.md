@@ -7,7 +7,7 @@
 - [x] 3. Next.js frontend
 - [x] 4. FastAPI backend
 - [x] 5. PostgreSQL database
-- [ ] 6. Docker & Docker Compose
+- [x] 6. Docker & Docker Compose
 - [ ] 7. Authentication (JWT)
 - [ ] 8. Landing page
 - [ ] 9. Dashboard
@@ -32,4 +32,5 @@
 - Frontend uses a temporary static app shell until backend APIs are connected.
 - Backend has health endpoints; persistence is added in milestone 5.
 - Database schema has initial user and workspace tables; migrations are added with Docker support.
+- Docker Compose runs web, API, and PostgreSQL services.
 - Backend application implementation starts in milestone 4.

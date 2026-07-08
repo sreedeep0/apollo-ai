@@ -15,7 +15,7 @@
 - [x] 11. Product Manager agent
 - [x] 12. Architect agent
 - [x] 13. Backend Engineer agent
-- [ ] 14. Frontend Engineer agent
+- [x] 14. Frontend Engineer agent
 - [ ] 15. QA Engineer agent
 - [ ] 16. Security Engineer agent
 - [ ] 17. DevOps Engineer agent
@@ -40,4 +40,5 @@
 - Product Manager agent creates problem statements, acceptance criteria, and delivery risks.
 - Architect agent creates service boundaries, data flow, and operational design notes.
 - Backend Engineer agent creates API, persistence, and validation implementation plans.
+- Frontend Engineer agent creates UI, state, accessibility, and API integration plans.
 - Backend application implementation starts in milestone 4.

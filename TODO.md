@@ -3,7 +3,7 @@
 ## Milestones
 
 - [x] 1. Initialize repository
-- [ ] 2. Project architecture
+- [x] 2. Project architecture
 - [ ] 3. Next.js frontend
 - [ ] 4. FastAPI backend
 - [ ] 5. PostgreSQL database
@@ -29,4 +29,5 @@
 
 ## Unfinished Features
 
-- Production application implementation starts in milestone 2.
+- Frontend application implementation starts in milestone 3.
+- Backend application implementation starts in milestone 4.

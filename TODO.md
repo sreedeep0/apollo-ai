@@ -4,7 +4,7 @@
 
 - [x] 1. Initialize repository
 - [x] 2. Project architecture
-- [ ] 3. Next.js frontend
+- [x] 3. Next.js frontend
 - [ ] 4. FastAPI backend
 - [ ] 5. PostgreSQL database
 - [ ] 6. Docker & Docker Compose
@@ -29,5 +29,5 @@
 
 ## Unfinished Features
 
-- Frontend application implementation starts in milestone 3.
+- Frontend uses a temporary static app shell until backend APIs are connected.
 - Backend application implementation starts in milestone 4.

@@ -30,4 +30,22 @@ apollo-ai/
 
 ## Development
 
-Milestone 2 establishes the application architecture. Build, test, and runtime commands are added as each application is implemented.
+Install dependencies:
+
+```bash
+npm install
+```
+
+Run frontend checks:
+
+```bash
+npm run build
+npm run lint
+npm run test
+```
+
+Start the frontend locally:
+
+```bash
+npm run dev:web
+```

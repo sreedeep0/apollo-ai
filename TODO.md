@@ -1,0 +1,32 @@
+# TODO
+
+## Milestones
+
+- [x] 1. Initialize repository
+- [ ] 2. Project architecture
+- [ ] 3. Next.js frontend
+- [ ] 4. FastAPI backend
+- [ ] 5. PostgreSQL database
+- [ ] 6. Docker & Docker Compose
+- [ ] 7. Authentication (JWT)
+- [ ] 8. Landing page
+- [ ] 9. Dashboard
+- [ ] 10. AI agent framework
+- [ ] 11. Product Manager agent
+- [ ] 12. Architect agent
+- [ ] 13. Backend Engineer agent
+- [ ] 14. Frontend Engineer agent
+- [ ] 15. QA Engineer agent
+- [ ] 16. Security Engineer agent
+- [ ] 17. DevOps Engineer agent
+- [ ] 18. Live logs via WebSockets
+- [ ] 19. REST API
+- [ ] 20. Unit tests
+- [ ] 21. Integration tests
+- [ ] 22. GitHub Actions CI
+- [ ] 23. Documentation
+- [ ] 24. Final production polish
+
+## Unfinished Features
+
+- Production application implementation starts in milestone 2.

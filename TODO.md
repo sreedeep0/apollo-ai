@@ -14,7 +14,7 @@
 - [x] 10. AI agent framework
 - [x] 11. Product Manager agent
 - [x] 12. Architect agent
-- [ ] 13. Backend Engineer agent
+- [x] 13. Backend Engineer agent
 - [ ] 14. Frontend Engineer agent
 - [ ] 15. QA Engineer agent
 - [ ] 16. Security Engineer agent
@@ -39,4 +39,5 @@
 - Agent framework defines execution contracts, registry, run records, and run logs.
 - Product Manager agent creates problem statements, acceptance criteria, and delivery risks.
 - Architect agent creates service boundaries, data flow, and operational design notes.
+- Backend Engineer agent creates API, persistence, and validation implementation plans.
 - Backend application implementation starts in milestone 4.

@@ -9,7 +9,7 @@
 - [x] 5. PostgreSQL database
 - [x] 6. Docker & Docker Compose
 - [x] 7. Authentication (JWT)
-- [ ] 8. Landing page
+- [x] 8. Landing page
 - [ ] 9. Dashboard
 - [ ] 10. AI agent framework
 - [ ] 11. Product Manager agent
@@ -34,4 +34,5 @@
 - Database schema has initial user and workspace tables; migrations are added with Docker support.
 - Docker Compose runs web, API, and PostgreSQL services.
 - JWT authentication supports registration, login, and current-user lookup.
+- Landing page uses a generated project-local hero image and production SaaS content.
 - Backend application implementation starts in milestone 4.

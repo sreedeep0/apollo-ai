@@ -11,7 +11,7 @@
 - [x] 7. Authentication (JWT)
 - [x] 8. Landing page
 - [x] 9. Dashboard
-- [ ] 10. AI agent framework
+- [x] 10. AI agent framework
 - [ ] 11. Product Manager agent
 - [ ] 12. Architect agent
 - [ ] 13. Backend Engineer agent
@@ -36,4 +36,5 @@
 - JWT authentication supports registration, login, and current-user lookup.
 - Landing page uses a generated project-local hero image and production SaaS content.
 - Dashboard has production layout, agent roster, run queue, and log empty states awaiting live APIs.
+- Agent framework defines execution contracts, registry, run records, and run logs.
 - Backend application implementation starts in milestone 4.

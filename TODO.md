@@ -13,7 +13,7 @@
 - [x] 9. Dashboard
 - [x] 10. AI agent framework
 - [x] 11. Product Manager agent
-- [ ] 12. Architect agent
+- [x] 12. Architect agent
 - [ ] 13. Backend Engineer agent
 - [ ] 14. Frontend Engineer agent
 - [ ] 15. QA Engineer agent
@@ -38,4 +38,5 @@
 - Dashboard has production layout, agent roster, run queue, and log empty states awaiting live APIs.
 - Agent framework defines execution contracts, registry, run records, and run logs.
 - Product Manager agent creates problem statements, acceptance criteria, and delivery risks.
+- Architect agent creates service boundaries, data flow, and operational design notes.
 - Backend application implementation starts in milestone 4.

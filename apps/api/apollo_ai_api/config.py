@@ -13,6 +13,9 @@ class Settings(BaseSettings):
         default="postgresql+psycopg://apollo:apollo@localhost:5432/apollo_ai",
         alias="DATABASE_URL",
     )
+    jwt_secret: str = Field(default="change-me-in-production", alias="JWT_SECRET")
+    jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
+    access_token_expire_minutes: int = Field(default=60, alias="ACCESS_TOKEN_EXPIRE_MINUTES")
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True)
 

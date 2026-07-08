@@ -8,7 +8,7 @@
 - [x] 4. FastAPI backend
 - [x] 5. PostgreSQL database
 - [x] 6. Docker & Docker Compose
-- [ ] 7. Authentication (JWT)
+- [x] 7. Authentication (JWT)
 - [ ] 8. Landing page
 - [ ] 9. Dashboard
 - [ ] 10. AI agent framework
@@ -33,4 +33,5 @@
 - Backend has health endpoints; persistence is added in milestone 5.
 - Database schema has initial user and workspace tables; migrations are added with Docker support.
 - Docker Compose runs web, API, and PostgreSQL services.
+- JWT authentication supports registration, login, and current-user lookup.
 - Backend application implementation starts in milestone 4.

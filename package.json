@@ -7,6 +7,7 @@
   ],
   "scripts": {
     "build": "npm run build --workspace apps/web",
+    "dev:api": "python -m uvicorn apollo_ai_api.main:app --app-dir apps/api --reload",
     "dev:web": "npm run dev --workspace apps/web",
     "lint": "npm run lint --workspace apps/web",
     "test": "npm run test --workspace apps/web"

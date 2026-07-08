@@ -30,6 +30,12 @@ apollo-ai/
 
 ## Development
 
+Prerequisites:
+
+- Node.js 20.9 or newer
+- Python 3.12 or newer
+- PostgreSQL 16 or newer
+
 Install dependencies:
 
 ```bash
@@ -42,6 +48,12 @@ Run frontend checks:
 npm run build
 npm run lint
 npm run test
+```
+
+Start the backend locally after installing Python dependencies:
+
+```bash
+python -m uvicorn apollo_ai_api.main:app --app-dir apps/api --reload
 ```
 
 Start the frontend locally:

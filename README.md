@@ -6,6 +6,14 @@ Apollo AI is a production-oriented SaaS application for coordinating specialized
 
 The repository is being built milestone by milestone. See [TODO.md](TODO.md) for remaining work.
 
+## Project Vision
+
+Apollo AI aims to provide an autonomous software engineering workflow where specialized AI agents collaborate to transform an idea into a production-ready software project.
+
+Instead of relying on a single AI model, Apollo AI assigns responsibilities to dedicated agents such as Product Manager, Architect, Backend Engineer, Frontend Engineer, QA Engineer, Security Engineer, and DevOps Engineer. Each agent produces structured artifacts that are combined into a unified development workflow.
+
+The long-term goal is to create a platform capable of planning, implementing, validating, securing, and deploying software projects with minimal human intervention while preserving transparency and developer control.
+
 ## Repository Layout
 
 ```text

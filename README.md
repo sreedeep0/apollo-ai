@@ -28,6 +28,32 @@ apollo-ai/
 - Docker
 - GitHub Actions
 
+## Features
+
+### Current Features
+
+- Multi-agent software engineering workflow
+- Product requirement generation
+- Software architecture planning
+- Backend implementation planning
+- Frontend implementation planning
+- QA strategy generation
+- JWT-based authentication
+- PostgreSQL persistence
+- Docker-based local development
+- Operations dashboard
+- FastAPI backend
+- Next.js frontend
+
+### Planned Features
+
+- Security review agent
+- DevOps automation agent
+- Live execution logs
+- REST API expansion
+- Automated testing
+- GitHub Actions CI/CD
+
 ## Development
 
 Prerequisites:

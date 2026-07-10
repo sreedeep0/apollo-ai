@@ -1,4 +1,20 @@
-import { Bot, CirclePlay, Clock3, GitPullRequest, Logs, ShieldAlert } from "lucide-react";
+"use client";
+
+import { useCallback, useEffect, useRef } from "react";
+import {
+  Bot,
+  CirclePlay,
+  Clock3,
+  Logs,
+  ShieldAlert,
+  Wifi,
+  WifiOff,
+} from "lucide-react";
+
+import type { ConnectionState } from "../../lib/use-log-stream";
+import { useLogStream } from "../../lib/use-log-stream";
+
+// ── Agent roster (static) ───────────────────────────────────────────────────
 
 const agents = [
   { name: "Product Manager", status: "Configured", responsibility: "Requirements and acceptance criteria" },
@@ -7,17 +23,85 @@ const agents = [
   { name: "Frontend Engineer", status: "Configured", responsibility: "User interface and client workflows" },
   { name: "QA Engineer", status: "Configured", responsibility: "Test plans, regression checks, and quality gates" },
   { name: "Security Engineer", status: "Configured", responsibility: "Threat review and secure defaults" },
-  { name: "DevOps Engineer", status: "Configured", responsibility: "Runtime, CI, and deployment operations" }
+  { name: "DevOps Engineer", status: "Configured", responsibility: "Runtime, CI, and deployment operations" },
 ];
 
-const summary = [
-  { label: "Active runs", value: "0", icon: CirclePlay },
-  { label: "Queued tasks", value: "0", icon: Clock3 },
-  { label: "Open reviews", value: "0", icon: GitPullRequest },
-  { label: "Security alerts", value: "0", icon: ShieldAlert }
-];
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+
+function connectionBadge(state: ConnectionState) {
+  switch (state) {
+    case "connected":
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-700">
+          <Wifi size={12} /> Live
+        </span>
+      );
+    case "connecting":
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700">
+          <Wifi size={12} className="animate-pulse" /> Connecting…
+        </span>
+      );
+    default:
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">
+          <WifiOff size={12} /> Disconnected
+        </span>
+      );
+  }
+}
+
+function levelBadge(level: string) {
+  const styles: Record<string, string> = {
+    info: "bg-slate-700 text-slate-200",
+    success: "bg-teal-900/60 text-teal-300",
+    warning: "bg-amber-900/60 text-amber-300",
+    error: "bg-red-900/60 text-red-300",
+  };
+  const label = level.charAt(0).toUpperCase() + level.slice(1);
+  return (
+    <span className={`inline-block w-16 shrink-0 rounded px-1.5 py-0.5 text-center text-xs font-medium ${styles[level] ?? styles.info}`}>
+      {label}
+    </span>
+  );
+}
+
+function agentBadge(role: string | null) {
+  if (!role) return null;
+  const short = role.replace(/_/g, " ");
+  return (
+    <span className="shrink-0 truncate text-xs text-slate-500 max-w-32" title={short}>
+      {short}
+    </span>
+  );
+}
+
+// ── Page ────────────────────────────────────────────────────────────────────
 
 export default function DashboardPage() {
+  const { logs, connectionState, clearLogs } = useLogStream();
+  const logEndRef = useRef<HTMLDivElement>(null);
+
+  // Auto-scroll to the latest log entry after new data arrives.
+  useEffect(() => {
+    logEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [logs.length]);
+
+  const activeRunCount = logs.filter(
+    (l) => l.payload?.step === "agent_start" || l.payload?.step === "pipeline_start"
+  ).length;
+
+  const handleNewRun = async () => {
+    try {
+      await fetch(`${API_BASE}/api/v1/runs/mock`, { method: "POST" });
+    } catch {
+      // API unavailable — silently fail; logs will reconnect on next attempt
+    }
+  };
+
   return (
     <main className="min-h-screen bg-cloud text-ink">
       <div className="border-b border-slate-200 bg-white">
@@ -31,7 +115,11 @@ export default function DashboardPage() {
               <h1 className="text-xl font-semibold tracking-normal">Apollo AI Operations</h1>
             </div>
           </div>
-          <button className="rounded-md bg-signal px-4 py-2 text-sm font-semibold text-white" type="button">
+          <button
+            className="rounded-md bg-signal px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+            type="button"
+            onClick={handleNewRun}
+          >
             New run
           </button>
         </div>
@@ -39,48 +127,155 @@ export default function DashboardPage() {
 
       <div className="mx-auto grid max-w-7xl gap-6 px-6 py-6 lg:grid-cols-[1fr_360px]">
         <section className="space-y-6">
+          {/* ── Summary cards ─────────────────────────────────────── */}
           <div className="grid gap-4 md:grid-cols-4">
-            {summary.map((item) => (
-              <div key={item.label} className="rounded-lg border border-slate-200 bg-white p-4">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm text-slate-500">{item.label}</p>
-                  <item.icon className="text-slate-400" size={18} aria-hidden="true" />
-                </div>
-                <p className="mt-4 text-3xl font-semibold tracking-normal">{item.value}</p>
+            <div className="rounded-lg border border-slate-200 bg-white p-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-slate-500">Active runs</p>
+                <CirclePlay className="text-slate-400" size={18} aria-hidden="true" />
               </div>
-            ))}
+              <p className="mt-4 text-3xl font-semibold tracking-normal">
+                {activeRunCount > 0 ? activeRunCount : logs.length === 0 ? "0" : "1"}
+              </p>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-white p-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-slate-500">Log events</p>
+                <Logs className="text-slate-400" size={18} aria-hidden="true" />
+              </div>
+              <p className="mt-4 text-3xl font-semibold tracking-normal">{logs.length}</p>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-white p-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-slate-500">Connection</p>
+                <Clock3 className="text-slate-400" size={18} aria-hidden="true" />
+              </div>
+              <div className="mt-4">{connectionBadge(connectionState)}</div>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-white p-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-slate-500">Security alerts</p>
+                <ShieldAlert className="text-slate-400" size={18} aria-hidden="true" />
+              </div>
+              <p className="mt-4 text-3xl font-semibold tracking-normal">0</p>
+            </div>
           </div>
 
+          {/* ── Run queue ──────────────────────────────────────────── */}
           <div className="rounded-lg border border-slate-200 bg-white">
             <div className="border-b border-slate-200 px-5 py-4">
               <h2 className="text-lg font-semibold">Run queue</h2>
-              <p className="text-sm text-slate-500">Agent executions will appear here when work is started.</p>
+              <p className="text-sm text-slate-500">Agent executions appear here when work is started.</p>
             </div>
             <div className="grid min-h-64 place-items-center px-5 py-12 text-center">
-              <div>
-                <CirclePlay className="mx-auto text-slate-300" size={42} aria-hidden="true" />
-                <p className="mt-4 font-semibold">No active runs</p>
-                <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
-                  Start a run after REST orchestration endpoints are available. This panel is ready for live state.
-                </p>
-              </div>
+              {logs.length === 0 ? (
+                <div>
+                  <CirclePlay className="mx-auto text-slate-300" size={42} aria-hidden="true" />
+                  <p className="mt-4 font-semibold">No active runs</p>
+                  <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
+                    Click <strong>New run</strong> to start a mock agent pipeline and watch live logs stream in.
+                  </p>
+                </div>
+              ) : (
+                <div className="w-full text-left">
+                  <p className="text-sm font-medium text-slate-700">
+                    Pipeline in progress…
+                  </p>
+                  <div className="mt-3 space-y-1.5">
+                    {["product_manager", "architect", "backend_engineer", "frontend_engineer", "qa_engineer", "security_engineer", "devops_engineer"].map((role) => {
+                      const completed = logs.some(
+                        (l) => l.agent_role === role && l.payload?.step === "agent_complete"
+                      );
+                      const running = logs.some(
+                        (l) => l.agent_role === role && l.payload?.step === "agent_start"
+                      );
+                      return (
+                        <div key={role} className="flex items-center gap-3 text-sm">
+                          <span
+                            className={`h-2 w-2 rounded-full ${
+                              completed
+                                ? "bg-teal-500"
+                                : running
+                                  ? "bg-amber-400 animate-pulse"
+                                  : "bg-slate-200"
+                            }`}
+                          />
+                          <span className={completed ? "text-slate-500" : "text-slate-700"}>
+                            {role.replace(/_/g, " ")}
+                          </span>
+                          {completed && <span className="text-xs text-teal-600">Done</span>}
+                          {running && !completed && <span className="text-xs text-amber-600">Running…</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
+          {/* ── Live logs ──────────────────────────────────────────── */}
           <div className="rounded-lg border border-slate-200 bg-white">
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-              <div>
+              <div className="flex items-center gap-3">
                 <h2 className="text-lg font-semibold">Live logs</h2>
-                <p className="text-sm text-slate-500">WebSocket log streaming connects in milestone 18.</p>
+                {connectionBadge(connectionState)}
               </div>
-              <Logs className="text-slate-400" size={20} aria-hidden="true" />
+              <div className="flex items-center gap-2">
+                {logs.length > 0 && (
+                  <button
+                    className="rounded-md px-2.5 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+                    type="button"
+                    onClick={clearLogs}
+                  >
+                    Clear
+                  </button>
+                )}
+                <Logs className="text-slate-400" size={20} aria-hidden="true" />
+              </div>
             </div>
-            <div className="min-h-48 bg-slate-950 px-5 py-4 font-mono text-sm text-slate-400">
-              <p>Awaiting agent execution stream...</p>
+
+            <div className="min-h-48 max-h-96 overflow-y-auto bg-slate-950 px-4 py-3 font-mono text-sm leading-relaxed">
+              {logs.length === 0 ? (
+                <p className="text-slate-500">
+                  {connectionState === "connected"
+                    ? "Waiting for agent execution events…"
+                    : connectionState === "connecting"
+                      ? "Connecting to log stream…"
+                      : "Disconnected. Check that the API server is running."}
+                </p>
+              ) : (
+                <>
+                  {logs.map((entry) => (
+                    <div key={entry.id} className="flex items-start gap-2 py-0.5">
+                      <span className="shrink-0 text-slate-600">
+                        {new Date(entry.timestamp).toLocaleTimeString()}
+                      </span>
+                      {levelBadge(entry.level)}
+                      {agentBadge(entry.agent_role)}
+                      <span
+                        className={
+                          entry.level === "success"
+                            ? "text-teal-300"
+                            : entry.level === "error"
+                              ? "text-red-300"
+                              : entry.level === "warning"
+                                ? "text-amber-300"
+                                : "text-slate-300"
+                        }
+                      >
+                        {entry.message}
+                      </span>
+                    </div>
+                  ))}
+                  <div ref={logEndRef} />
+                </>
+              )}
             </div>
           </div>
         </section>
 
+        {/* ── Agent roster sidebar ────────────────────────────────── */}
         <aside className="rounded-lg border border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-5 py-4">
             <h2 className="text-lg font-semibold">Agent roster</h2>

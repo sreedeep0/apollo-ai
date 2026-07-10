@@ -17,8 +17,8 @@
 - [x] 13. Backend Engineer agent
 - [x] 14. Frontend Engineer agent
 - [x] 15. QA Engineer agent
-- [ ] 16. Security Engineer agent
-- [ ] 17. DevOps Engineer agent
+- [x] 16. Security Engineer agent
+- [x] 17. DevOps Engineer agent
 - [ ] 18. Live logs via WebSockets
 - [ ] 19. REST API
 - [ ] 20. Unit tests
@@ -42,4 +42,5 @@
 - Backend Engineer agent creates API, persistence, and validation implementation plans.
 - Frontend Engineer agent creates UI, state, accessibility, and API integration plans.
 - QA Engineer agent creates test strategy, regression scope, and release criteria.
+- Security Engineer agent creates threat model, auth checks, and secure deployment guidance.
 - Backend application implementation starts in milestone 4.

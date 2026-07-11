@@ -19,8 +19,8 @@
 - [x] 15. QA Engineer agent
 - [x] 16. Security Engineer agent
 - [x] 17. DevOps Engineer agent
-- [ ] 18. Live logs via WebSockets
-- [ ] 19. REST API
+- [x] 18. Live logs via WebSockets
+- [x] 19. REST API
 - [ ] 20. Unit tests
 - [ ] 21. Integration tests
 - [ ] 22. GitHub Actions CI

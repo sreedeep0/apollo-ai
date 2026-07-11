@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Bot,
   CirclePlay,
   Clock3,
+  History,
   Logs,
   ShieldAlert,
   Wifi,
@@ -28,6 +29,20 @@ const agents = [
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+// ── Types ───────────────────────────────────────────────────────────────────
+
+interface Workspace {
+  id: string;
+  name: string;
+}
+
+interface RunSummary {
+  id: string;
+  objective: string;
+  status: string;
+  created_at: string;
+}
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -79,16 +94,65 @@ function agentBadge(role: string | null) {
   );
 }
 
+function statusDot(status: string) {
+  switch (status) {
+    case "completed":
+      return <span className="h-2 w-2 rounded-full bg-teal-500" />;
+    case "running":
+      return <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />;
+    case "failed":
+      return <span className="h-2 w-2 rounded-full bg-red-400" />;
+    default:
+      return <span className="h-2 w-2 rounded-full bg-slate-200" />;
+  }
+}
+
 // ── Page ────────────────────────────────────────────────────────────────────
 
 export default function DashboardPage() {
   const { logs, connectionState, clearLogs } = useLogStream();
   const logEndRef = useRef<HTMLDivElement>(null);
+  const [workspaceId, setWorkspaceId] = useState<string | null>(null);
+  const [pastRuns, setPastRuns] = useState<RunSummary[]>([]);
+  const [isLoadingWorkspace, setIsLoadingWorkspace] = useState(true);
 
   // Auto-scroll to the latest log entry after new data arrives.
   useEffect(() => {
     logEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [logs.length]);
+
+  // Fetch or initialise a workspace on mount.
+  useEffect(() => {
+    async function init() {
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/workspaces`, { credentials: "include" });
+        if (res.ok) {
+          const workspaces: Workspace[] = await res.json();
+          if (workspaces.length > 0) {
+            setWorkspaceId(workspaces[0].id);
+            await loadPastRuns(workspaces[0].id);
+          }
+        }
+      } catch {
+        // Auth not available — will fall through to the demo endpoint.
+      } finally {
+        setIsLoadingWorkspace(false);
+      }
+    }
+    init();
+  }, []);
+
+  async function loadPastRuns(id: string) {
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/workspaces/${id}/runs`, { credentials: "include" });
+      if (res.ok) {
+        const runs: RunSummary[] = await res.json();
+        setPastRuns(runs);
+      }
+    } catch {
+      // Silently fail.
+    }
+  }
 
   const activeRunCount = logs.filter(
     (l) => l.payload?.step === "agent_start" || l.payload?.step === "pipeline_start"
@@ -96,7 +160,18 @@ export default function DashboardPage() {
 
   const handleNewRun = async () => {
     try {
-      await fetch(`${API_BASE}/api/v1/runs/mock`, { method: "POST" });
+      if (workspaceId) {
+        // Production path — use the REST API.
+        await fetch(`${API_BASE}/api/v1/workspaces/${workspaceId}/runs`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ objective: "Implement user authentication workflow" }),
+        });
+        await loadPastRuns(workspaceId);
+      } else {
+        // Dev path — use the unauthenticated demo endpoint.
+        await fetch(`${API_BASE}/api/v1/runs/mock`, { method: "POST" });
+      }
     } catch {
       // API unavailable — silently fail; logs will reconnect on next attempt
     }
@@ -167,17 +242,9 @@ export default function DashboardPage() {
               <h2 className="text-lg font-semibold">Run queue</h2>
               <p className="text-sm text-slate-500">Agent executions appear here when work is started.</p>
             </div>
-            <div className="grid min-h-64 place-items-center px-5 py-12 text-center">
-              {logs.length === 0 ? (
-                <div>
-                  <CirclePlay className="mx-auto text-slate-300" size={42} aria-hidden="true" />
-                  <p className="mt-4 font-semibold">No active runs</p>
-                  <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
-                    Click <strong>New run</strong> to start a mock agent pipeline and watch live logs stream in.
-                  </p>
-                </div>
-              ) : (
-                <div className="w-full text-left">
+            <div className="min-h-64 px-5 py-6">
+              {logs.length > 0 && (
+                <div className="mb-6">
                   <p className="text-sm font-medium text-slate-700">
                     Pipeline in progress…
                   </p>
@@ -209,6 +276,38 @@ export default function DashboardPage() {
                       );
                     })}
                   </div>
+                </div>
+              )}
+
+              {pastRuns.length > 0 && (
+                <div>
+                  <p className="mb-3 text-sm font-medium text-slate-700">
+                    <History size={14} className="inline me-1" />
+                    Past runs
+                  </p>
+                  <div className="space-y-2">
+                    {pastRuns.slice(0, 5).map((run) => (
+                      <div key={run.id} className="flex items-center gap-3 text-sm">
+                        {statusDot(run.status)}
+                        <span className="truncate text-slate-600 max-w-64">
+                          {run.objective}
+                        </span>
+                        <span className="ml-auto shrink-0 text-xs capitalize text-slate-400">
+                          {run.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {logs.length === 0 && pastRuns.length === 0 && (
+                <div className="grid place-items-center py-6 text-center">
+                  <CirclePlay className="mx-auto text-slate-300" size={42} aria-hidden="true" />
+                  <p className="mt-4 font-semibold">No active runs</p>
+                  <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
+                    Click <strong>New run</strong> to start a {workspaceId ? "pipeline" : "demo"} and watch live logs stream in.
+                  </p>
                 </div>
               )}
             </div>

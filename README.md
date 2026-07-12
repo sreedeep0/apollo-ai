@@ -14,6 +14,15 @@ Instead of relying on a single AI model, Apollo AI assigns responsibilities to d
 
 The long-term goal is to create a platform capable of planning, implementing, validating, securing, and deploying software projects with minimal human intervention while preserving transparency and developer control.
 
+## Documentation
+
+| Guide | Description |
+|---|---|
+| [Architecture](docs/architecture.md) | System boundaries and design decisions |
+| [API Reference](docs/api.md) | REST and WebSocket endpoint documentation |
+| [Development](docs/development.md) | Setup guide, testing, and common tasks |
+| [Deployment](docs/deployment.md) | Docker, environment config, and production notes |
+
 ## Repository Layout
 
 ```text
@@ -21,8 +30,9 @@ apollo-ai/
   apps/
     api/      FastAPI backend service
     web/      Next.js frontend application
-  docs/       Architecture and operating documentation
+  docs/       Architecture, API, development, and deployment docs
   infra/      Docker, compose, and deployment assets
+  .github/    GitHub Actions CI workflows
 ```
 
 ## Tech Stack
@@ -35,32 +45,27 @@ apollo-ai/
 - SQLAlchemy
 - Docker
 - GitHub Actions
+- JWT Authentication
 
 ## Features
 
 ### Current Features
 
-- Multi-agent software engineering workflow
-- Product requirement generation
-- Software architecture planning
-- Backend implementation planning
-- Frontend implementation planning
-- QA strategy generation
-- JWT-based authentication
-- PostgreSQL persistence
-- Docker-based local development
-- Operations dashboard
-- FastAPI backend
-- Next.js frontend
-
-### Planned Features
-
-- Security review agent
-- DevOps automation agent
-- Live execution logs
-- REST API expansion
-- Automated testing
-- GitHub Actions CI/CD
+- Multi-agent software engineering workflow (Product Manager, Architect, Backend Engineer, Frontend Engineer, QA Engineer, Security Engineer, DevOps Engineer)
+- Product requirement generation with acceptance criteria and risk assessment
+- Software architecture planning (service boundaries, data flow, quality attributes)
+- Backend and frontend implementation planning
+- QA strategy generation with regression scope and release criteria
+- Security threat modeling and secure deployment reviews
+- DevOps pipeline and infrastructure planning
+- JWT-based authentication (register, login, profile)
+- Workspace and run management via REST API
+- Live agent execution logs via WebSocket streaming
+- Operations dashboard with agent roster and run queue
+- PostgreSQL persistence with Alembic migrations
+- Docker-based local development with Compose
+- GitHub Actions CI (lint, test, build)
+- Unit and integration test suites
 
 ## Development
 
@@ -101,3 +106,5 @@ Run the full stack with Docker:
 ```bash
 docker compose up --build
 ```
+
+See the [Development guide](docs/development.md) for detailed instructions.

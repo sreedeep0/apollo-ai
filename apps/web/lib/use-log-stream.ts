@@ -36,6 +36,14 @@ export function useLogStream() {
   const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const delayRef = useRef(INITIAL_RECONNECT_DELAY);
   const mountedRef = useRef(true);
+  const connectRef = useRef<() => void>(() => {});
+
+  const scheduleReconnect = useCallback(() => {
+    if (!mountedRef.current) return;
+    const delay = delayRef.current;
+    delayRef.current = Math.min(delay * 2, MAX_RECONNECT_DELAY);
+    retryRef.current = setTimeout(() => connectRef.current(), delay);
+  }, []);
 
   const connect = useCallback(() => {
     if (wsRef.current?.readyState === WebSocket.OPEN) return;
@@ -80,14 +88,12 @@ export function useLogStream() {
     ws.onerror = () => {
       // onclose will fire after onerror, so reconnect is handled there
     };
-  }, []);
+  }, [scheduleReconnect]);
 
-  const scheduleReconnect = useCallback(() => {
-    if (!mountedRef.current) return;
-    const delay = delayRef.current;
-    delayRef.current = Math.min(delay * 2, MAX_RECONNECT_DELAY);
-    retryRef.current = setTimeout(connect, delay);
-  }, [connect]);
+  // Keep connectRef in sync so scheduleReconnect can call the current version.
+  useEffect(() => {
+    connectRef.current = connect;
+  });
 
   const disconnect = useCallback(() => {
     mountedRef.current = false;

@@ -34,47 +34,42 @@ def create_app() -> FastAPI:
 
     # ── Dev-only demo trigger ──────────────────────────────────────────────
     # Accessible without authentication so the dashboard can start a
-    # demonstration run immediately.  Gate behind auth guards when the
-    # frontend adds authentication support.
+    # demonstration run immediately.  Only registered in development mode.
 
-    demo_router = APIRouter(prefix="/runs", tags=["demo"])
+    if settings.app_env == "development":
 
-    @demo_router.post("/mock", status_code=status.HTTP_202_ACCEPTED)
-    async def trigger_demo_run() -> dict[str, str]:
-        """Start a demo pipeline with an auto-created default workspace.
+        demo_router = APIRouter(prefix="/runs", tags=["demo"])
 
-        This is a development convenience — it mirrors what the production
-        ``POST /workspaces/{id}/runs`` endpoint does, but without requiring
-        authentication.
-        """
-        db = SessionLocal()
-        try:
-            # Re-use the first workspace or create one for demo purposes.
-            workspace = db.query(Workspace).first()
-            if workspace is None:
-                workspace = Workspace(name="Default", owner_id=__import__("uuid").UUID(int=0))
-                db.add(workspace)
+        @demo_router.post("/mock", status_code=status.HTTP_202_ACCEPTED)
+        async def trigger_demo_run() -> dict[str, str]:
+            """Start a demo pipeline with an auto-created default workspace."""
+            db = SessionLocal()
+            try:
+                workspace = db.query(Workspace).first()
+                if workspace is None:
+                    workspace = Workspace(name="Default", owner_id=__import__("uuid").UUID(int=0))
+                    db.add(workspace)
+                    db.commit()
+                    db.refresh(workspace)
+
+                run = AgentRun(
+                    workspace_id=workspace.id,
+                    role="pipeline",
+                    objective="Implement user authentication workflow",
+                    status="queued",
+                )
+                db.add(run)
                 db.commit()
-                db.refresh(workspace)
+                db.refresh(run)
 
-            run = AgentRun(
-                workspace_id=workspace.id,
-                role="pipeline",
-                objective="Implement user authentication workflow",
-                status="queued",
-            )
-            db.add(run)
-            db.commit()
-            db.refresh(run)
+                start_pipeline(run.id, workspace.id, run.objective)
 
-            start_pipeline(run.id, workspace.id, run.objective)
+                logger.info("Demo pipeline triggered — run %s", run.id)
+                return {"status": "accepted", "run_id": str(run.id), "message": "Demo pipeline started"}
+            finally:
+                db.close()
 
-            logger.info("Demo pipeline triggered — run %s", run.id)
-            return {"status": "accepted", "run_id": str(run.id), "message": "Demo pipeline started"}
-        finally:
-            db.close()
-
-    app.include_router(demo_router, prefix=settings.api_prefix)
+        app.include_router(demo_router, prefix=settings.api_prefix)
 
     return app
 

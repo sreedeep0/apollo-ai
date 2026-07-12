@@ -79,7 +79,7 @@ async def _execute_pipeline(run_id: UUID, workspace_id: UUID, objective: str) ->
         artifacts: dict[str, str] = {}
 
         for role, agent in _PIPELINE_STEPS:
-            _run_agent(db, run_id, objective, role, agent, summaries, artifacts)
+            _run_agent(db, run_id, workspace_id, objective, role, agent, summaries, artifacts)
 
         run.status = "completed"
         run.result = {
@@ -115,6 +115,7 @@ async def _execute_pipeline(run_id: UUID, workspace_id: UUID, objective: str) ->
 def _run_agent(
     db: Session,
     run_id: UUID,
+    workspace_id: UUID,
     objective: str,
     role: str,
     agent: object,
@@ -145,7 +146,7 @@ def _run_agent(
 
     try:
         context = AgentContext(
-            workspace_id=run_id,
+            workspace_id=workspace_id,
             objective=objective,
         )
         result: AgentResult = agent.run(context)  # type: ignore[union-attr]

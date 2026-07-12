@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -89,8 +89,9 @@ def delete_workspace(
     workspace_id: UUID,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
-) -> None:
+) -> Response:
     """Delete a workspace and all of its runs."""
     workspace = _get_owned_workspace(workspace_id, db, current_user)
     db.delete(workspace)
     db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -40,7 +40,7 @@ def create_app() -> FastAPI:
     demo_router = APIRouter(prefix="/runs", tags=["demo"])
 
     @demo_router.post("/mock", status_code=status.HTTP_202_ACCEPTED)
-    def trigger_demo_run() -> dict[str, str]:
+    async def trigger_demo_run() -> dict[str, str]:
         """Start a demo pipeline with an auto-created default workspace.
 
         This is a development convenience — it mirrors what the production

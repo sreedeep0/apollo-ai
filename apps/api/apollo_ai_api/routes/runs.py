@@ -71,7 +71,7 @@ def list_runs(
     response_model=RunRead,
     status_code=status.HTTP_201_CREATED,
 )
-def create_run(
+async def create_run(
     workspace_id: UUID,
     payload: RunCreate,
     db: Session = Depends(get_db),

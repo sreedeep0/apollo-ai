@@ -23,7 +23,7 @@
 - [x] 19. REST API
 - [x] 20. Unit tests
 - [x] 21. Integration tests
-- [ ] 22. GitHub Actions CI
+- [x] 22. GitHub Actions CI
 - [ ] 23. Documentation
 - [ ] 24. Final production polish
 

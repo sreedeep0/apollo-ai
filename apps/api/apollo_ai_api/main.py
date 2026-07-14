@@ -5,9 +5,11 @@ import logging
 from fastapi import APIRouter, FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 
+from sqlalchemy.orm import Session
+
 from apollo_ai_api.config import get_settings
 from apollo_ai_api.db.session import SessionLocal
-from apollo_ai_api.models import AgentRun, Workspace
+from apollo_ai_api.models import AgentRun, User, Workspace
 from apollo_ai_api.routes import auth, health, runs, workspaces, ws
 from apollo_ai_api.services.orchestrator import start_pipeline
 
@@ -47,6 +49,7 @@ def create_app() -> FastAPI:
             try:
                 workspace = db.query(Workspace).first()
                 if workspace is None:
+                    _ensure_demo_user(db)
                     workspace = Workspace(name="Default", owner_id=__import__("uuid").UUID(int=0))
                     db.add(workspace)
                     db.commit()
@@ -68,6 +71,20 @@ def create_app() -> FastAPI:
                 return {"status": "accepted", "run_id": str(run.id), "message": "Demo pipeline started"}
             finally:
                 db.close()
+
+        def _ensure_demo_user(db: Session) -> None:
+            """Create a sentinel demo user if it doesn't already exist."""
+            demo_id = __import__("uuid").UUID(int=0)
+            existing = db.get(User, demo_id)
+            if existing is None:
+                user = User(
+                    id=demo_id,
+                    email="demo@apollo-ai.dev",
+                    full_name="Demo User",
+                    hashed_password="",
+                )
+                db.add(user)
+                db.commit()
 
         app.include_router(demo_router, prefix=settings.api_prefix)
 
